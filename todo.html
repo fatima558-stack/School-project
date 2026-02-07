@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مهامي وقائمة التركيز</title>
+    <style>
+        /* 22 & 25. نظام ألوان هادئ وخلفية مريحة */
+        body {
+            font-family: 'Tahoma', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
+            color: #f3f4f6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 100px;
+            padding-bottom: 50px;
+            animation: fadeIn 1s ease-out forwards;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .header {
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        .header h1 { margin: 0; font-size: 1.8em; color: #6ee7b7; }
+        
+        /* 9, 10, 11, 12, 13 - تنسيقات الـ To-Do List */
+        
+        .main-controls {
+             max-width: 600px;
+             width: 90%;
+             margin-bottom: 25px;
+             display: flex;
+             justify-content: space-between;
+        }
+
+        .nav-button {
+            background-color: #34d399;
+            color: #1f2937;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px; /* 23. حواف ناعمة */
+            font-size: 1em;
+            cursor: pointer;
+            margin: 0 5px;
+            transition: background-color 0.3s, transform 0.2s;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .nav-button:hover {
+            background-color: #6ee7b7;
+            transform: translateY(-2px);
+        }
+
+        .todo-container {
+            max-width: 600px;
+            width: 90%;
+            padding: 30px;
+            border-radius: 15px;
+            background-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* 12. عدّاد المهام */
+        #task-counter {
+            text-align: right;
+            margin-bottom: 20px;
+            font-size: 1em;
+            color: #9ca3af;
+        }
+        #task-counter span {
+            color: #6ee7b7;
+            font-weight: bold;
+        }
+
+        .input-group {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        #new-task {
+            flex-grow: 1;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px 0 0 8px;
+            font-size: 1em;
+            background-color: #374151;
+            color: #f3f4f6;
+        }
+
+        #add-task-btn {
+            background-color: #34d399;
+            color: #1f2937;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        #add-task-btn:hover {
+            background-color: #6ee7b7;
+        }
+
+        #task-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        /* 13. تنظيم شكل البطاقات */
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background-color: #1f2937;
+            transition: background-color 0.3s, opacity 0.3s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .task-item.completed {
+            /* 11. تغير لون المهام المنجزة */
+            background-color: #374151;
+            opacity: 0.7;
+        }
+
+        .task-text {
+            flex-grow: 1;
+            font-size: 1.1em;
+            cursor: pointer;
+            text-align: right;
+            margin-left: 10px;
+            color: #f3f4f6;
+            transition: text-decoration 0.3s, color 0.3s;
+        }
+
+        .task-item.completed .task-text {
+            /* 11. خط الشطب */
+            text-decoration: line-through;
+            color: #9ca3af;
+        }
+
+        .task-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin-left: 8px;
+            font-size: 1.1em;
+            transition: color 0.2s;
+            padding: 5px;
+            border-radius: 5px;
+        }
+
+        /* 9. زر حذف المهمة */
+        .task-actions .delete-btn {
+            color: #f87171; /* أحمر */
+        }
+        .task-actions .delete-btn:hover {
+            color: #ef4444;
+        }
+
+        /* 10. زر تعديل المهمة */
+        .task-actions .edit-btn {
+            color: #fcd34d; /* أصفر */
+        }
+        .task-actions .edit-btn:hover {
+            color: #fbbf24;
+        }
+
+        /* 13. زر البدء بالمؤقت */
+        .task-actions .focus-btn {
+            background-color: #60a5fa; /* أزرق */
+            color: #1f2937;
+            padding: 5px 10px;
+            font-size: 0.9em;
+            font-weight: bold;
+            border-radius: 5px;
+        }
+        .task-actions .focus-btn:hover {
+            background-color: #3b82f6;
+        }
+        
+        /* 29. صفحة About (سيتم ربطها بملف About.html) */
+        .about-link {
+             position: absolute;
+             bottom: 20px;
+             left: 20px;
+             color: #9ca3af;
+             text-decoration: none;
+             font-size: 0.9em;
+             transition: color 0.3s;
+        }
+        .about-link:hover {
+             color: #6ee7b7;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>إدارة مهامي اليومية</h1>
+    </div>
+    
+    <div class="main-controls">
+        <a href="index.html" class="nav-button">العودة للواجهة</a>
+        <a href="focus_timer.html" class="nav-button">مؤقت التركيز</a>
+        <a href="quiz.html" class="nav-button">اختبار المراجعة</a>
+    </div>
+
+    <div class="todo-container">
+        
+        <div id="task-counter">
+            إجمالي المهام: <span id="total-count">0</span> | المنجز: <span id="completed-count">0</span>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="new-task" placeholder="أدخل مهمة جديدة..." autofocus>
+            <button id="add-task-btn">إضافة</button>
+        </div>
+        
+        <ul id="task-list">
+            </ul>
+    </div>
+    
+    <a href="about.html" class="about-link">حول المشروع</a>
+
+    <script>
+        const taskList = document.getElementById('task-list');
+        const newTaskInput = document.getElementById('new-task');
+        const addTaskBtn = document.getElementById('add-task-btn');
+        const totalCountEl = document.getElementById('total-count');
+        const completedCountEl = document.getElementById('completed-count');
+
+        let tasks = JSON.parse(localStorage.getItem('tasks_data')) || [];
+
+        // 12. وظيفة تحديث العداد
+        function updateCounter() {
+            const total = tasks.length;
+            const completed = tasks.filter(task => task.completed).length;
+            totalCountEl.textContent = total;
+            completedCountEl.textContent = completed;
+        }
+
+        // حفظ البيانات في Local Storage
+        function saveTasks() {
+            localStorage.setItem('tasks_data', JSON.stringify(tasks));
+            updateCounter();
+        }
+
+        // 13. وظيفة إنشاء عنصر المهمة
+        function createTaskElement(task) {
+            const listItem = document.createElement('li');
+            listItem.classList.add('task-item');
+            if (task.completed) {
+                listItem.classList.add('completed');
+            }
+            listItem.dataset.id = task.id;
+
+            const textSpan = document.createElement('span');
+            textSpan.classList.add('task-text');
+            textSpan.textContent = task.text;
+            textSpan.onclick = () => toggleCompleted(task.id);
+
+            const actionsDiv = document.createElement('div');
+            actionsDiv.classList.add('task-actions');
+            
+            // 10. زر تعديل المهمة
+            const editBtn = document.createElement('button');
+            editBtn.classList.add('edit-btn');
+            editBtn.innerHTML = '✏️';
+            editBtn.onclick = (e) => {
+                e.stopPropagation(); 
+                editTask(task.id);
+            };
+
+            // 9. زر حذف المهمة
+            const deleteBtn = document.createElement('button');
+            deleteBtn.classList.add('delete-btn');
+            deleteBtn.innerHTML = '🗑️';
+            deleteBtn.onclick = (e) => {
+                e.stopPropagation(); 
+                deleteTask(task.id);
+            };
+            
+            // زر بدء المؤقت
+            const focusBtn = document.createElement('button');
+            focusBtn.classList.add('focus-btn');
+            focusBtn.textContent = 'ابدأ التركيز';
+            focusBtn.onclick = (e) => {
+                e.stopPropagation(); 
+                startFocusSession(task);
+            };
+
+            actionsDiv.appendChild(focusBtn);
+            actionsDiv.appendChild(editBtn);
+            actionsDiv.appendChild(deleteBtn);
+            
+            listItem.appendChild(textSpan);
+            listItem.appendChild(actionsDiv);
+
+            return listItem;
+        }
+
+        // عرض قائمة المهام
+        function renderTasks() {
+            taskList.innerHTML = '';
+            tasks.forEach(task => {
+                taskList.appendChild(createTaskElement(task));
+            });
+            updateCounter();
+        }
+
+        // إضافة مهمة جديدة
+        function addTask() {
+            const text = newTaskInput.value.trim();
+            if (text === '') return;
+
+            const newTask = {
+                id: Date.now().toString(),
+                text: text,
+                completed: false
+            };
+
+            tasks.push(newTask);
+            newTaskInput.value = '';
+            saveTasks();
+            renderTasks();
+        }
+
+        // وضع علامة إنجاز/إلغاء
+        function toggleCompleted(id) {
+            const taskIndex = tasks.findIndex(t => t.id === id);
+            if (taskIndex !== -1) {
+                tasks[taskIndex].completed = !tasks[taskIndex].completed;
+                saveTasks();
+                renderTasks(); 
+            }
+        }
+
+        // 9. حذف مهمة
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            saveTasks();
+            renderTasks();
+        }
+        
+        // 10. تعديل مهمة
+        function editTask(id) {
+            const taskIndex = tasks.findIndex(t => t.id === id);
+            if (taskIndex !== -1) {
+                const newText = prompt("تعديل المهمة:", tasks[taskIndex].text);
+                if (newText !== null && newText.trim() !== "") {
+                    tasks[taskIndex].text = newText.trim();
+                    saveTasks();
+                    renderTasks();
+                }
+            }
+        }
+        
+        // بدء جلسة تركيز
+        function startFocusSession(task) {
+             // نحفظ المهمة التي تم اختيارها في الـ Local Storage
+             localStorage.setItem('focus_session_task', JSON.stringify({
+                 id: task.id,
+                 text: task.text,
+                 // يمكن إضافة وقت البدء هنا لاحقاً
+             }));
+             // الانتقال إلى صفحة المؤقت
+             window.location.href = 'focus_timer.html';
+        }
+
+        addTaskBtn.addEventListener('click', addTask);
+        newTaskInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        renderTasks();
+    </script>
+</body>
+</html>

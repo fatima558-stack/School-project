@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الاختبارات الشامل</title>
+    <style>
+        body {
+            font-family: 'Tahoma', sans-serif;
+            margin: 0; padding: 0; min-height: 100vh;
+            background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
+            color: #f3f4f6; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            max-width: 650px; width: 95%; padding: 30px; border-radius: 12px;
+            background-color: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4); text-align: center;
+            position: relative; overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .progress-container {
+            width: 100%; height: 5px; background: #374151;
+            position: absolute; top: 0; left: 0;
+        }
+        .progress-bar {
+            height: 100%; width: 0%; background: #10b981;
+            transition: width 0.4s ease;
+        }
+
+        h2 { color: #fcd34d; margin-bottom: 25px; font-weight: normal; }
+        .subjects-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        .subject-btn {
+            background-color: #374151; color: white; border: 1px solid rgba(255,255,255,0.1);
+            padding: 15px 10px; border-radius: 8px; font-size: 1.1em; cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .subject-btn:hover { border-color: #fcd34d; background-color: #4b5563; }
+
+        .question-text { font-size: 1.2em; margin-bottom: 25px; color: #f3f4f6; line-height: 1.6; min-height: 50px; }
+        .options-container { display: flex; flex-direction: column; gap: 10px; }
+
+        .option-btn {
+            background: #1f2937; border: 1px solid #4b5563; color: white;
+            padding: 12px; border-radius: 6px; cursor: pointer; text-align: right; transition: 0.2s;
+            font-size: 1em;
+        }
+
+        .correct { background-color: #059669 !important; border-color: #10b981 !important; }
+        .wrong { background-color: #dc2626 !important; border-color: #ef4444 !important; }
+
+        .hidden { display: none; }
+        .back-link { margin-top: 25px; display: inline-block; color: #9ca3af; text-decoration: none; font-size: 0.85em; }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container" id="quiz-box">
+        <div class="progress-container"><div id="progress-bar" class="progress-bar"></div></div>
+
+        <div id="subjects-menu">
+            <h2>قائمة المواد الدراسيّة</h2>
+            <div class="subjects-grid">
+                <button class="subject-btn" onclick="startQuiz('physics')">الفيزياء</button>
+                <button class="subject-btn" onclick="startQuiz('chemistry')">الكيمياء</button>
+                <button class="subject-btn" onclick="startQuiz('computer')">الحاسوب</button>
+                <button class="subject-btn" onclick="startQuiz('biology')">الأحياء</button>
+                <button class="subject-btn" onclick="startQuiz('english')">اللغة الإنكليزية</button>
+                <button class="subject-btn" onclick="startQuiz('arabic_lit')">الأدب العربي</button>
+                <button class="subject-btn" onclick="startQuiz('arabic_gram')">قواعد اللغة</button>
+                <button class="subject-btn" onclick="startQuiz('math')">الرياضيات</button>
+            </div>
+            <a href="main_menu.html" class="back-link">العودة للقائمة الرئيسية</a>
+        </div>
+
+        <div id="question-screen" class="hidden">
+            <p id="question-text" class="question-text"></p>
+            <div id="options-container" class="options-container"></div>
+        </div>
+
+        <div id="result-screen" class="hidden">
+            <h2 id="result-status">النتيجة النهائية</h2>
+            <p style="font-size: 3em; color: #fcd34d; margin: 20px 0;"><span id="score"></span> / <span id="total"></span></p>
+            <button class="subject-btn" style="width:100%; margin-top:20px;" onclick="location.reload()">إعادة الاختبار</button>
+        </div>
+    </div>
+
+    <script>
+        function playSoftClick(isCorrect) {
+            try {
+                const context = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = context.createOscillator();
+                const gain = context.createGain();
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(isCorrect ? 880 : 220, context.currentTime);
+                gain.gain.setValueAtTime(0.03, context.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, context.currentTime + 0.1);
+                oscillator.connect(gain);
+                gain.connect(context.destination);
+                oscillator.start();
+                oscillator.stop(context.currentTime + 0.1);
+            } catch(e) {}
+        }
+
+        const questionsData = {
+            physics: [
+                { q: "أي من الكميات التالية تُعد كمية اتجاهية؟", options: ["المسافة", "الزمن", "التعجيل", "الكتلة"], answer: "التعجيل" },
+                { q: "عند تحويل الإحداثيات الكارتيزية إلى قطبية، نستخدم لإيجاد r:", options: ["r = x + y", "r = sqrt(x² + y²)", "r = x / y", "r = x² - y²"], answer: "r = sqrt(x² + y²)" },
+                { q: "متى يمتلك المتجه مركبتين متساويتين في المقدار؟", options: ["زاوية 0°", "زاوية 90°", "زاوية 45°", "زاوية 180°"], answer: "زاوية 45°" },
+                { q: "هل يمكن لمتجه ما أن يمتلك مقداراً سالباً؟", options: ["نعم، عكس الاتجاه", "كلا، المقدار دائماً موجب", "نعم، في الضرب الاتجاهي", "نعم، إذا كانت الزاوية منفرجة"], answer: "كلا، لأن المقدار دائماً موجب" },
+                { q: "ناتج الضرب القياسي (النقطي) لمتجهين يعطى بالعلاقة:", options: ["A.B = |A||B| sin θ", "A.B = |A||B| tan θ", "A.B = |A||B| cos θ", "A.B = |A|+|B|"], answer: "A.B = |A||B| cos θ" },
+                { q: "إذا كان |A|=4 و |B|=5 والزاوية 60°، ناتج الضرب النقطي هو:", options: ["20 وحدة", "10 وحدات", "15 وحدة", "5 وحدات"], answer: "10 وحدات" },
+                { q: "أي عبارة صحيحة بخصوص إضافة الكميات؟", options: ["إضافة متجهة إلى قياسية", "لا يمكن إضافة متجهة إلى قياسية", "الجمع الاتجاهي هو الجبري", "المتجهات لا تُجمع"], answer: "لا يمكن إضافة متجهة إلى قياسية" },
+                { q: "تكون مركبة المتجه صفر ومقداره لا يساوي صفر عندما:", options: ["يميل بـ 45°", "يكون باتجاه أحد المحاور", "يكون في الربع الثالث", "يساوي سالب الآخر"], answer: "يكون باتجاه أحد المحاور" },
+                { q: "في الضرب الاتجاهي (A x B)، يُحدد الاتجاه باستخدام:", options: ["قاعدة الكف اليسرى", "قاعدة الكف اليمنى", "قانون فيثاغورس", "قانون الجيب"], answer: "قاعدة الكف اليمنى" },
+                { q: "المتجهان المتساويان لهما:", options: ["المقدار فقط", "الاتجاه فقط", "نفس المقدار والاتجاه", "مقادير مختلفة"], answer: "نفس المقدار والاتجاه" }
+            ],
+            chemistry: [
+                { q: "عدد الكم الذي يحدد شكل السحابة الإلكترونية:", options: ["الرئيسي", "الثانوي", "المغناطيسي", "المغزلي"], answer: "الثانوي" },
+                { q: "عندما يكون مستوى الطاقة الثانوي (d)، قيمة (l) تساوي:", options: ["0", "1", "2", "3"], answer: "2" },
+                { q: "مبدأ عدم تشابه أعداد الكم الأربعة لإلكترونين هو:", options: ["أوفباو", "هوند", "باولي", "هايزنبرغ"], answer: "باولي" },
+                { q: "الجسيم الذي يمثل كماً من الطاقة وكتلته صفر:", options: ["البروتون", "الإلكترون", "النيوترون", "الفوتون"], answer: "الفوتون" },
+                { q: "الفائدة من قاعدة هوند هي:", options: ["تحديد الحجم", "توزيع الإلكترونات فرادى", "اتجاه الدوران", "حساب الطاقة"], answer: "توزيع الإلكترونات فرادى" },
+                { q: "إذا كان دوران الإلكترون للأعلى، قيمة (ms) تكون:", options: ["+1/2", "-1/2", "0", "+1"], answer: "+1/2" },
+                { q: "لا يمكن تحديد موقع الجسيم وزخمه بدقة في آن واحد:", options: ["باولي", "هايزنبرغ", "أوفباو", "لوشاتليه"], answer: "هايزنبرغ" },
+                { q: "المسافة بين قمتين متتاليتين تُسمى:", options: ["التردد", "السعة", "طول الموجة", "الطاقة"], answer: "طول الموجة" },
+                { q: "عدد الكم الذي يحدد اتجاه الأوربيتال في الفراغ:", options: ["الرئيسي", "الثانوي", "المغناطيسي", "المغزلي"], answer: "المغناطيسي" },
+                { q: "ملء المستويات من الأقل طاقة للأعلى يتم حسب:", options: ["هوند", "أوفباو", "باولي", "دالتون"], answer: "أوفباو" }
+            ],
+            computer: [
+                { q: "الأجهزة التفاعلية التي تسمح بإرسال واستلام البيانات هي:", options: ["التقليدية", "الذكية", "الميكانيكية", "اليدوية"], answer: "الذكية" },
+                { q: "من الخصائص الأساسية للأجهزة الذكية:", options: ["التفاعل", "تعدد الوظائف", "الاستقلالية", "جميع ما ذكر"], answer: "جميع ما ذكر" },
+                { q: "يُطلق مصطلح العقدة (Node) في IoT على:", options: ["الكابل", "أي جهاز ذكي", "الباسورد", "الشاشة"], answer: "أي جهاز ذكي" },
+                { q: "الأسلوب الذي يسمح للأجهزة بالتفاهم عبر الإنترنت:", options: ["الذكاء الاصطناعي", "إنترنت الأشياء", "الواقع الافتراضي", "السحابة"], answer: "إنترنت الأشياء" },
+                { q: "من حلول IoT في مجال البيئة والمدن:", options: ["متابعة المريض", "أدوات المنزل", "أجهزة التنبيه من الحرائق", "الجراحة"], answer: "أجهزة التنبيه من الحرائق" },
+                { q: "يعتمد اختيار المعالج في الهواتف على:", options: ["السرعة", "عدد النوى", "المعمارية", "جميع ما ذكر"], answer: "جميع ما ذكر" },
+                { q: "وحدة الإدخال الرئيسية في الهواتف باللمس:", options: ["لوحة المفاتيح", "الفأرة", "شاشة اللمس", "الماسح"], answer: "شاشة اللمس" },
+                { q: "الرمز الخاص لكل جهاز في الشبكة ولا يتكرر:", options: ["عنوان IP", "رمز PIN", "اسم المستخدم", "الباركود"], answer: "عنوان IP" },
+                { q: "تستمر بطارية الهاتف عادة لمدة تتراوح بين:", options: ["1-2 ساعة", "2-4 ساعات", "6-8 ساعات", "10-12 ساعة"], answer: "2-4 ساعات" },
+                { q: "نسخة نظام التشغيل للاستعمال المنزلي:", options: ["Enterprise", "Home edition", "Professional", "Ultimate"], answer: "Home edition" }
+            ],
+            biology: [
+                { q: "ما هي النواتج النهائية لعملية البناء الضوئي؟", options: ["ثاني اوكسيد الكربون", "طاقة ضوئية", "سكر واكسجين", "ATP"], answer: "سكر واكسجين" },
+                { q: "أين تحدث تفاعلات دورة كالفن؟", options: ["الغشاء الخارجي", "الجرانوم", "في السدى", "الثايلاكويد"], answer: "في السدى" },
+                { q: "ما هي الكائنات متباينة التغذية؟", options: ["تنتج غذاءها بنفسها", "تعتمد على المركبات العضوية الجاهزة", "تمتص الغذاء بالانتشار", "تستخدم أكسدة المركبات"], answer: "تعتمد على المركبات العضوية الجاهزة" },
+                { q: "ميزة القناة الهضمية غير المكتملة في البلاناريا؟", options: ["تفتقر لبلعوم عضلي", "وجود فتحتين", "هضم خارج الخلية", "فتحة واحدة للفم والمخرج"], answer: "فتحة واحدة للفم والمخرج" },
+                { q: "الدور الرئيسي لعصارة الصفراء؟", options: ["قتل البكتيريا", "تجزئة الدهون لقطيرات صغيرة", "هضم البروتينات", "تحليل الكربوهيدرات"], answer: "تجزئة الدهون لقطيرات صغيرة" }
+            ],
+            english: [
+                { q: "I'm exhausted because I ___ for an hour.", options: ["have run", "have been running", "ran", "run"], answer: "have been running" },
+                { q: "I ___ my phone while I was shopping yesterday.", options: ["lost", "have lost", "was losing", "have been losing"], answer: "lost" },
+                { q: "Which verb is used in Present Perfect?", options: ["has", "did", "do", "is"], answer: "has" },
+                { q: "Past participle for 'buy':", options: ["buyed", "to buy", "buying", "bought"], answer: "bought" },
+                { q: "I usually ask my older brother for ___.", options: ["excitement", "money", "advice", "complaint"], answer: "advice" }
+            ],
+            arabic_lit: [
+                { q: "ما العصر الذي ينتمي إليه حاتم الطائي؟", options: ["العباسي", "الجاهلي", "صدر الاسلام", "الاموي"], answer: "الجاهلي" },
+                { q: "نوع غزل جميل بثينة؟", options: ["الحسي", "السياسي", "الرمزي", "العذري"], answer: "العذري" },
+                { q: "الشاعر الذي عاصر نهاية الأموية وبداية العباسية؟", options: ["بشار بن برد", "الفرزدق", "الشريف الرضي", "المعري"], answer: "بشار بن برد" },
+                { q: "غرض قصيدة الشريف الرضي؟", options: ["الغزل الحسي", "الهجاء", "الرثاء", "الغزل العذري"], answer: "الرثاء" },
+                { q: "أهم رسائل عبد الحميد الكاتب؟", options: ["ذم الشطرنج", "الصيد", "إلى الكتاب", "جميع ما سبق"], answer: "جميع ما سبق" }
+            ],
+            arabic_gram: [
+                { q: "نوع الخبر في 'العملُ الصالحُ أساسُ النجاحِ'؟", options: ["اسم مفرد", "شبه جملة", "جملة اسمية", "جملة فعلية"], answer: "اسم مفرد" },
+                { q: "إعراب 'الضياءُ' في 'النجمُ ضياؤه ساطعُ'؟", options: ["صفة", "مبتدأ ثان", "بدل", "خبر"], answer: "مبتدأ ثان" },
+                { q: "متى يتقدم الخبر وجوباً؟", options: ["العلم فوائده عظيمة", "محمد في الدار", "نعم الرجل خالد", "أين الكتاب؟"], answer: "أين الكتاب؟" },
+                { q: "الأثر الإعرابي لحرف 'إنَّ'؟", options: ["نصب المبتدأ والخبر", "نصب المبتدأ ورفع الخبر", "رفع المبتدأ ونصب الخبر", "لا تغيير"], answer: "نصب المبتدأ ورفع الخبر" },
+                { q: "نوع اسم إن في 'إن المهندسينَ ماهرون'؟", options: ["جمع مذكر سالم", "جمع تكسير", "اسم مفرد", "جمع مؤنث سالم"], answer: "جمع مذكر سالم" }
+            ],
+            math: [
+                { q: "التحويل اللوغاريتمي لـ 3⁴=81؟", options: ["Log 3 = 4", "Log 81 = 3", "Log 81 = 4 (اساس 3)", "Log 4 = 3"], answer: "Log 81 = 4 (اساس 3)" },
+                { q: "التعبير المكافئ لـ Log(x⁵)؟", options: ["5 + log x", "(Log x)⁵", "Log (5x)", "5 log x"], answer: "5 log x" },
+                { q: "قيمة log a - log 1 (للاساس a)؟", options: ["0", "غير معرف", "1", "a"], answer: "1" },
+                { q: "قيمة x في: 4^(x+1) = 64؟", options: ["3", "4", "2", "1"], answer: "2" },
+                { q: "شرط الأساس a للوغاريتم؟", options: ["a > 0", "a = 1", "a > 0 و a ≠ 1", "a ≥ 0"], answer: "a > 0 و a ≠ 1" }
+            ]
+        };
+
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let canClick = true;
+
+        function shuffle(array) { return array.sort(() => Math.random() - 0.5); }
+
+        function startQuiz(subject) {
+            if (!questionsData[subject]) { alert("المادة غير متوفرة"); return; }
+            currentQuestions = shuffle([...questionsData[subject]]).slice(0, 10);
+            currentIndex = 0; score = 0;
+            document.getElementById('subjects-menu').classList.add('hidden');
+            document.getElementById('question-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            canClick = true;
+            const q = currentQuestions[currentIndex];
+            document.getElementById('question-text').innerText = (currentIndex + 1) + ". " + q.q;
+            document.getElementById('progress-bar').style.width = (currentIndex / currentQuestions.length * 100) + "%";
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            shuffle([...q.options]).forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(btn, opt, q.answer);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(btn, selected, correct) {
+            if (!canClick) return;
+            canClick = false;
+
+            if (selected === correct) {
+                btn.classList.add('correct');
+                playSoftClick(true);
+                score++;
+            } else {
+                btn.classList.add('wrong');
+                playSoftClick(false);
+                Array.from(document.getElementsByClassName('option-btn')).forEach(b => {
+                    if (b.innerText === correct) b.classList.add('correct');
+                });
+            }
+
+            setTimeout(() => {
+                currentIndex++;
+                if (currentIndex < currentQuestions.length) showQuestion();
+                else showResult();
+            }, 1200);
+        }
+
+        function showResult() {
+            document.getElementById('question-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('progress-bar').style.width = "100%";
+            document.getElementById('score').innerText = score;
+            document.getElementById('total').innerText = currentQuestions.length;
+        }
+    </script>
+</body>
+</html>
